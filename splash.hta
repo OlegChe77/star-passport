@@ -1,0 +1,41 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Star Passport</title>
+<hta:application id="app" applicationname="StarPassport" border="none" innerborder="no" caption="no" showintaskbar="yes" scroll="no" singleinstance="yes" contextmenu="no" selection="no">
+<style>
+html{margin:0;height:100%;overflow:hidden;background:#070b1c}
+body{margin:0;height:100%;overflow:hidden;background:#070b1c;color:#f3ead3;font-family:Cambria,Georgia,serif;border:1px solid #c9a24d}
+
+.box{margin:0;padding:1px;height:100%;text-align:center}
+.star{margin-top:22px;font-size:44px;line-height:48px;color:#e6c46a;font-family:'Segoe UI Symbol',Arial,sans-serif}
+.t{margin-top:6px;font-size:26px;letter-spacing:1px}
+.s{margin-top:8px;font-size:16px;color:#aebbe0;font-family:'Segoe UI',Arial,sans-serif}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="star" id="star">&#10022;</div>
+<div class="t">&#1047;&#1074;&#1105;&#1079;&#1076;&#1085;&#1099;&#1081; &#1087;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090;</div>
+<div class="s">&#1047;&#1072;&#1087;&#1091;&#1089;&#1082;&#1072;&#1077;&#1090;&#1089;&#1103;<span id="dots"></span></div>
+</div>
+<script>
+var w=380,h=170;try{window.focus();}catch(e){}
+try{window.resizeTo(w,h);window.moveTo((screen.availWidth-w)/2,(screen.availHeight-h)/2);}catch(e){}
+var stars=['&#10022;','&#10023;','&#10025;','&#10023;'],n=0,started=new Date().getTime(),seen=0,flag='';
+try{var m=app.commandLine.match(/"[^"]*"/g);if(m&&m.length>1)flag=m[m.length-1].replace(/"/g,'');}catch(e){}
+function ready(){
+ if(!flag)return false;
+ try{return new ActiveXObject('Scripting.FileSystemObject').FileExists(flag);}catch(e){return false;}
+}
+setInterval(function(){
+ n++;
+ document.getElementById('star').innerHTML=stars[n%4];
+ document.getElementById('dots').innerHTML=new Array(n%4+1).join('.');
+ var now=new Date().getTime();
+ if(ready()){seen++;} 
+ if(seen>=4||now-started>60000){window.close();}
+},350);
+</script>
+</body>
+</html>

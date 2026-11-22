@@ -1,0 +1,23 @@
+# Личное
+settings.json
+program.log
+cache/
+Паспорта/
+
+# Ставится само при запуске
+.venv/
+python/
+python.new/
+update/
+
+# Сборка и служебное
+dist/
+__pycache__/
+*.pyc
+
+# Разработка (только локально)
+tests/
+
+# docs: в репозиторий только скриншоты
+docs/*
+!docs/screenshots/

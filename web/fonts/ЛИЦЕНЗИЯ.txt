@@ -1,0 +1,2 @@
+Cormorant Garamond (Christian Thalmann, Catharsis Fonts), Libre Baskerville (Impallari Type) и Syne (Bonjour Monde) распространяются по лицензии SIL Open Font License 1.1 (https://openfontlicense.org): их можно свободно использовать и раздавать вместе с программой.
+Файлы взяты с Google Fonts (подмножества: кириллица и латиница). fonts.css подключает их к страницам.

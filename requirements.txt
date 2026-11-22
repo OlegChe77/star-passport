@@ -1,0 +1,5 @@
+flask
+pystray
+pillow
+pyswisseph
+tzdata

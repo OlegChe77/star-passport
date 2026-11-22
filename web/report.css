@@ -1,0 +1,116 @@
+/* Страница «Полный разбор» (/report): всё на одной странице. На экране — тёмный стиль программы, крупный текст;
+   при печати (@media print) — светлый фон, чёрный текст, разрывы страниц между разделами, схемы на всю ширину листа. */
+main.report { margin: 0 auto; max-width: 1180px; padding: 30px 28px 70px; font-size: 20px; }
+.report .explain { font-size: 20px; max-width: none; }
+.report .lead { font-size: 21px; }
+.report .explain li { margin: 7px 0; }
+
+.rhead { padding: 6px 0 22px; margin-bottom: 26px; border-bottom: 1px solid var(--line-soft); }
+.rhead h1 { margin: 0; font: 600 54px/1.02 var(--f-title); letter-spacing: .14em; text-transform: uppercase; color: var(--goldb); text-shadow: 0 0 28px rgba(230, 198, 128, .35); }
+.rhead .who { margin: 12px 0 0; font: italic 22px/1.5 var(--f-text); color: var(--cream); }
+.rhead .when { margin: 4px 0 0; font: 17px var(--f-ui); color: var(--muted); }
+.rbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 18px; }
+.rbar .status { margin: 0; font-size: 17px; }
+.fun { margin: 22px 0 0; padding: 12px 18px; border-left: 3px solid var(--gold); background: rgba(230, 198, 128, .07); border-radius: 0 12px 12px 0; font: italic 19px/1.6 var(--f-text); color: var(--muted); }
+
+.toc { padding: 20px 26px 22px; border-radius: 20px; margin-bottom: 34px; }
+.toc h2 { margin: 0 0 8px; font: 700 27px var(--f-title); letter-spacing: .1em; text-transform: uppercase; color: var(--goldb); }
+.toc ol { margin: 0; padding: 0; list-style: none; columns: 2 320px; column-gap: 34px; counter-reset: toc; }
+.toc li { break-inside: avoid; counter-increment: toc; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+.toc li::before { content: counter(toc) "."; display: inline-block; width: 34px; font: 700 17px var(--f-ui); color: var(--gold); }
+.toc a { font: 600 20px var(--f-ui); text-decoration: none; color: var(--cream); }
+.toc a:hover { color: var(--goldb); text-decoration: underline; }
+.toc small { display: block; margin-left: 34px; font: italic 17px var(--f-text); color: var(--faint); }
+
+.rsec { margin-top: 52px; scroll-margin-top: 16px; }
+.rsec > h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font: 700 38px/1.1 var(--f-title); letter-spacing: .1em; text-transform: uppercase; color: var(--goldb); }
+.rsec > h2 .rn { font: 700 18px var(--f-ui); color: var(--ink); background: var(--gold); border-radius: 999px; min-width: 36px; height: 36px; display: inline-grid; place-items: center; letter-spacing: 0; }
+.rsec .fig { margin: 0 0 44px; }
+.rsec .frame { max-width: 100%; margin: 0 auto; }
+.rsec .frame.tall { max-width: 920px; }
+.rsec .cap { padding-top: 22px; }
+.rsec .cap-h .t { font-size: 30px; }
+
+table.kv { width: 100%; border-collapse: collapse; font: 19.5px/1.5 var(--f-text); }
+table.kv th, table.kv td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.kv th { width: 30%; font: 700 16px var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+table.kv td b { color: var(--goldb); }
+.briefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 0; }
+.brief { padding: 14px 18px; border: 1px solid var(--line-soft); border-radius: 14px; background: rgba(3, 5, 18, .35); }
+.brief small { display: block; font: 700 15px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.brief b { display: block; margin-top: 4px; font: 700 26px/1.15 var(--f-title); letter-spacing: .04em; color: var(--goldb); }
+.brief span { font: italic 18px var(--f-text); color: var(--muted); }
+.rsec .asp-box { margin-top: 14px; font-size: 18px; }
+.rsec .asp-box summary { display: none; }
+.rsec .asp-box::before { content: "Все аспекты с точными отклонениями"; display: block; margin-bottom: 4px; font: 700 15.5px var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.rtext h4 { margin-top: 22px; }
+.rtext p { font-size: 21px; line-height: 1.75; }
+.nodata { padding: 22px 26px; border-radius: 18px; border: 1px dashed var(--line); }
+.nodata b { font: 700 26px var(--f-title); letter-spacing: .06em; color: var(--goldb); }
+.rfoot { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line-soft); font: italic 17px/1.6 var(--f-text); color: var(--muted); text-align: center; }
+
+@media (max-width: 760px) {
+  main.report { padding: 18px 14px 50px; font-size: 19px; }
+  .rhead h1 { font-size: 36px; letter-spacing: .08em; }
+  .rsec > h2 { font-size: 28px; }
+  table.kv th { width: 38%; }
+}
+
+/* ---- печать: светлый фон, чёрный текст, страница на раздел, схемы на всю ширину листа ---- */
+.rread .rlead { font-size: 21px; margin: 0 0 14px; }
+.rread .rlead2 { margin: 0 0 18px; color: var(--muted); font: italic 19px/1.5 var(--f-text); }
+.ritems { display: grid; gap: 14px; }
+.ritem { padding: 18px 22px; border: 1px solid var(--line-soft); border-radius: 14px; background: rgba(3, 5, 18, .35); break-inside: avoid; }
+.ritem h3 { margin: 0 0 8px; font: 700 24px/1.2 var(--f-title); letter-spacing: .03em; color: var(--goldb); }
+.ritem p { margin: 0 0 10px; font-size: 20px; line-height: 1.65; color: var(--cream); }
+.ritem p:last-child { margin-bottom: 0; }
+.ritem ul { margin: 6px 0 10px 4px; padding: 0; list-style: none; }
+.ritem li { position: relative; margin: 8px 0; padding-left: 22px; font-size: 20px; line-height: 1.6; }
+.ritem li::before { content: "✦"; position: absolute; left: 0; color: var(--gold); font-size: 14px; top: .35em; }
+@page { size: A4; margin: 10mm; }
+@media print {
+  :root {
+    --cream: #000; --goldb: #000; --gold: #444; --gold-d: #444; --cyan: #222; --red: #8a1c10; --ink: #000;
+    --muted: #1a1a1a; --faint: #333; --line: #999; --line-soft: #ccc; color-scheme: light;
+  }
+  html, body { background: #fff !important; }
+  html { min-height: 0; }
+  body { color: #000; font-size: 11.5pt; line-height: 1.5; }
+  #sky, .noprint { display: none !important; }
+  main.report { max-width: none; margin: 0; padding: 0; font-size: 11.5pt; }
+  .report .explain, .report .explain p, .report .explain li { font-size: 11pt; line-height: 1.5; color: #000; }
+  .report .lead { font-size: 12pt; color: #000; }
+  .rtext p { font-size: 12pt; line-height: 1.6; }
+  .rhead h1 { font-size: 32pt; text-shadow: none; }
+  .rhead .who { font-size: 14pt; }
+  .rhead .when { color: #333; }
+  .fun, .explain .note { background: #f1f1f1; border-left-color: #555; color: #000; }
+  .glass, .toc, .brief, .explain.found, .nodata { background: #fff !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-color: #aaa; }
+  .toc { break-after: page; }
+  .toc a { font-size: 12pt; }
+  .rsec { margin-top: 0; break-before: page; }
+  .rsec.rread { break-before: auto; margin-top: 22pt; }
+  .ritem { background: #fff !important; border-color: #aaa; }
+  .ritem h3 { color: #000; font-size: 15pt; }
+  .ritem p, .ritem li { font-size: 11.5pt; line-height: 1.55; color: #000; }
+  .ritem li::before { color: #555; }
+  .rhead + .toc + .rsec { break-before: auto; }
+  .rsec > h2 { font-size: 24pt; border-bottom-color: #666; text-shadow: none; }
+  .rsec > h2 .rn, .cap-h .n { background: #000; color: #fff; box-shadow: none; }
+  .rsec .cap-h .t { font-size: 17pt; text-shadow: none; }
+  .rsec .fig { break-inside: auto; margin-bottom: 18pt; }
+  .rsec .frame, .rsec .frame.tall { max-width: none; width: 100%; break-inside: avoid; box-shadow: none; border-color: #000; }
+  .frame, .frame svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rsec .cap { padding-top: 10pt; }
+  .explain h4 { color: #000; }
+  .explain h4::after { background: #999; }
+  .explain h4, .explain li, .found, table.kv tr { break-inside: avoid; }
+  .explain h4 { break-after: avoid; }
+  .explain li::before { color: #555; }
+  .explain b, .found .where, .found .how, .status, .brief b, .brief small, table.kv td b, table.kv th { color: #000; }
+  .found .mst { color: #000; border-color: #666; }
+  .sw { border-top-color: #000; }
+  ul.asp .t, ul.asp .a, ul.asp .o { color: #000 !important; }
+  .rfoot { color: #333; }
+  a { color: #000; text-decoration: none; }
+}
