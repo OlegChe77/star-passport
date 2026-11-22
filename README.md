@@ -1,4 +1,26 @@
+<p align="center">
+  <img src="docs/logo.png" width="140" height="140" alt="Звёздный паспорт">
+</p>
+
+<p align="center">
+  <a href="https://dalink.to/olegche"><img src="docs/donate.svg" width="388" height="72" alt="❤ Помощь проекту"></a>
+</p>
+
 # Звёздный паспорт
+
+<p align="center">
+  <a href="https://t.me/PravDoruB"><img src="https://img.shields.io/badge/%D0%9A%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D1%8B-Telegram-26A5E4?logo=telegram&logoColor=white&style=for-the-badge" alt="Контакты — Telegram"></a>
+  <a href="https://github.com/OlegChe77/star-passport/releases/latest/download/star-passport.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-star--passport.zip-d4a64a?style=for-the-badge" alt="Скачать"></a>
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/OlegChe77/star-passport?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=2f6fed" alt="Версия"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/downloads/OlegChe77/star-passport/total?label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9&color=2ea44f" alt="Скачиваний"></a>
+  <a href="#установка"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d6" alt="Windows 10 и 11"></a>
+  <a href="#приватность"><img src="https://img.shields.io/badge/%D1%80%D0%B0%D1%81%D1%87%D1%91%D1%82-%D0%BD%D0%B0%20%D0%B2%D0%B0%D1%88%D0%B5%D0%BC%20%D0%BA%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%D0%B5-6f42c1" alt="Расчёт на вашем компьютере"></a>
+  <a href="../../commits/main"><img src="https://img.shields.io/github/last-commit/OlegChe77/star-passport?label=%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BE" alt="Обновлено"></a>
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/OlegChe77/star-passport?label=%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&style=social" alt="Звёзды"></a>
+</p>
 
 Программа для Windows: вводите имя, дату, время и город рождения — и получаете «паспорт»: натальную карту и другие схемы, красиво нарисованные в стиле звёздного атласа, с подробным объяснением под каждой и разбором дня.
 

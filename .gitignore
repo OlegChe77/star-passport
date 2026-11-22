@@ -21,3 +21,5 @@ tests/
 # docs: в репозиторий только скриншоты
 docs/*
 !docs/screenshots/
+!docs/donate.svg
+!docs/logo.png
