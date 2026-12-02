@@ -172,6 +172,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory  # noqa
 import ai  # noqa: E402
 import astro  # noqa: E402
 import explain  # noqa: E402
+import forecast  # noqa: E402
 import numerology  # noqa: E402
 import places  # noqa: E402
 import reading  # noqa: E402
@@ -340,6 +341,26 @@ def api_today():
         return jsonify(error='Не удалось рассчитать прогноз: ' + str(e)), 500
 
 
+@app.post('/api/forecast')
+def api_forecast():
+    """Вкладка «Прогноз»: карта на день и подробный прогноз по данным рождения. `on` ('ГГГГ-ММ-ДД') — выбранный день
+    (по умолчанию сегодня). Ничего не сохраняет."""
+    body = json_body()
+    try:
+        return jsonify(forecast.calc_forecast(body, body.get('on')))
+    except today.TodayError as e:
+        return jsonify(error=str(e)), 400
+    except Exception as e:  # noqa: BLE001
+        print('Ошибка расчёта прогноза:', repr(e))
+        return jsonify(error='Не удалось рассчитать прогноз: ' + str(e)), 500
+
+
+def day_param():
+    """`?on=ГГГГ-ММ-ДД` — выбранный на странице день (пусто — сегодня)."""
+    on = (request.args.get('on') or '').strip()[:10]
+    return on or None
+
+
 @app.post('/api/synastry')
 def api_synastry():
     """Совместимость: {a: данные рождения вас, b: данные второго человека}. Второго запоминаем в settings.json (partner)."""
@@ -380,11 +401,13 @@ def api_report():
     birth = saved_birth()
     if not birth:
         return jsonify(birth=None)
+    on = day_param()
     try:
         out = {'birth': birth, 'chart': astro.calc_chart(birth),
                'numbers': numerology.calc_all({'name': birth['name'], 'date': birth['date']}),
-               'today': today.calc_today(birth), 'partner': None, 'synastry': None, 'notes': [],
-               'analysis': ai.calc_analysis(birth, net=False)}
+               'today': today.calc_today(birth, on), 'forecast': forecast.calc_forecast(birth, on), 'on': on,
+               'partner': None, 'synastry': None, 'notes': [],
+               'analysis': ai.calc_analysis(birth, net=False, on=on)}
     except Exception as e:  # noqa: BLE001
         print('Ошибка полного разбора:', repr(e))
         return jsonify(error='Не удалось собрать разбор: ' + str(e)), 500
@@ -402,7 +425,7 @@ def api_report():
         out['reading'] = None
         out['notes'].append('Текст разбора не составлен: ' + str(e))
     try:  # карточки-объяснения для схем (по нажатию на элемент)
-        out['explain'] = explain.build_explain(out['chart'], out['numbers'], out['today'], birth, out['synastry'])
+        out['explain'] = explain.build_explain(out['chart'], out['numbers'], out['today'], birth, out['synastry'], out['forecast'])
     except Exception as e:  # noqa: BLE001
         print('Ошибка карточек схем:', repr(e))
         out['explain'] = {}
@@ -419,7 +442,9 @@ def api_explain():
     try:
         chart = astro.calc_chart(birth)
         nums = numerology.calc_all({'name': birth['name'], 'date': birth['date']})
-        td = today.calc_today(birth)
+        on = day_param()
+        td = today.calc_today(birth, on)
+        fc = forecast.calc_forecast(birth, on)
         partner = saved_partner()
         syn = None
         if partner:
@@ -427,7 +452,7 @@ def api_explain():
                 syn = synastry.calc_synastry(birth, partner)
             except Exception as e:  # noqa: BLE001
                 print('Совместимость для карточек не посчитана:', repr(e))
-        return jsonify(cards=explain.build_explain(chart, nums, td, birth, syn))
+        return jsonify(cards=explain.build_explain(chart, nums, td, birth, syn, fc))
     except Exception as e:  # noqa: BLE001
         print('Ошибка карточек схем:', repr(e))
         return jsonify(error='Не удалось составить объяснения: ' + str(e)), 500

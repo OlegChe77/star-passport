@@ -17,6 +17,9 @@
   <symbol id="i-matrix" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13"/><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><circle cx="12" cy="12" r="1.7"/></symbol>
   <symbol id="i-compat" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6.2"/><circle cx="15" cy="12" r="6.2"/></symbol>
   <symbol id="i-today" viewBox="0 0 24 24"><path d="M19.5 14.8A8 8 0 1 1 9.2 4.5a6.4 6.4 0 0 0 10.3 10.3z"/><path d="M17 3.2v3.6M15.2 5h3.6"/></symbol>
+  <symbol id="i-day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="9"/><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2"/><path d="M12 3v4.5" transform="rotate(40 12 12)"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
@@ -41,6 +44,10 @@
     <button class="tab" role="tab" id="tab-karta" data-tab="karta" aria-controls="panel-karta" aria-selected="true" type="button">
       <span class="ico"><svg class="icon"><use href="#i-wheel"/></svg></span>
       <span><b>Карта</b><small>натальное колесо, планеты, дома</small></span>
+    </button>
+    <button class="tab" role="tab" id="tab-prognoz" data-tab="prognoz" aria-controls="panel-prognoz" aria-selected="false" tabindex="-1" type="button">
+      <span class="ico"><svg class="icon"><use href="#i-day"/></svg></span>
+      <span><b>Прогноз</b><small>карта на день, сферы, часы, неделя</small></span>
     </button>
     <button class="tab" role="tab" id="tab-chisla" data-tab="chisla" aria-controls="panel-chisla" aria-selected="false" tabindex="-1" type="button">
       <span class="ico"><svg class="icon"><use href="#i-num"/></svg></span>
@@ -205,6 +212,96 @@
     </div>
   </section>
 
+  <!-- ===================== ПРОГНОЗ ===================== -->
+  <section class="panel" id="panel-prognoz" role="tabpanel" aria-labelledby="tab-prognoz" hidden>
+    <header class="hero">
+      <div>
+        <div class="kicker">Карта на день</div>
+        <h2>Прогноз</h2>
+        <p>Ваша карта рождения и небо выбранного дня на одном колесе, оценка дня по пяти сферам, удачные часы, советы «хорошо для» и «лучше не» и неделя вперёд — простыми словами.</p>
+      </div>
+    </header>
+    <div class="daybar glass" data-daybar>
+      <button class="btn small" type="button" data-step="-1"><svg class="icon"><use href="#i-prev"/></svg><span>Вчера</span></button>
+      <input type="date" min="1700-01-01" max="2100-12-31" aria-label="День прогноза">
+      <button class="btn small" type="button" data-step="1"><span>Завтра</span><svg class="icon"><use href="#i-next"/></svg></button>
+      <button class="btn small" type="button" data-step="0" hidden>К сегодняшнему дню</button>
+      <span class="daytxt" aria-live="polite"></span>
+    </div>
+    <div class="pending glass need" id="need-prognoz"><svg class="icon"><use href="#i-pin"/></svg><div><b>Введите данные на вкладке «Карта»</b><p>Прогноз строится по дате, времени и месту рождения. <a href="#karta">Перейти к вводу</a> — после «Построить карту» он появится здесь сам.</p></div></div>
+    <div class="grid">
+      <figure class="fig">
+        <div class="frame" data-kind="daywheel" data-seed="41" data-neb="1" data-title="КАРТА НА ДЕНЬ">
+          <div class="soon"><b>Схема появится здесь</b><span>после ввода данных рождения</span></div>
+        </div>
+        <figcaption class="cap">
+          <div class="cap-h"><span class="n">3</span><span class="t">Карта на день</span></div>
+          <p class="lead">Два неба на одном колесе. Внутри — ваша натальная карта, та же, что на вкладке «Карта»: так стояли планеты в минуту вашего рождения. Снаружи — где планеты стоят в выбранный день. Линии между ними — связи дня: какие ваши качества этот день «включает».</p>
+          <div class="explain found" id="fd-found" hidden></div>
+          <div class="explain">
+            <h4>Как читать колесо</h4>
+            <ul>
+              <li><b>Внешнее кольцо</b> — двенадцать знаков зодиака, как на натальной карте. Голубая черта на внутреннем краю кольца — точное место планеты дня.</li>
+              <li><b>Большие шарики снаружи</b> — планеты выбранного дня (их ещё называют транзитными). Красная <b>R</b> рядом — планета с Земли кажется идущей назад: её тема звучит приглушённо и тянет к старым делам.</li>
+              <li><b>Шарики внутри</b> — ваши планеты в момент рождения. Номера между кругами — ваши дома (сферы жизни), оси ASC и MC — ваш восход и вершина неба. Без времени рождения домов и осей нет.</li>
+            </ul>
+            <h4>Линии — связи дня</h4>
+            <p>Линия соединяет планету дня с вашей планетой, когда угол между ними особый — 0°, 60°, 90°, 120° или 180°. Это значит: планета дня «задевает» то, за что в вас отвечает ваша планета.</p>
+            <ul>
+              <li><span class="sw" style="--c:var(--cyan)"></span><b>Голубая</b> — поддерживает: эта сторона жизни идёт легче.</li>
+              <li><span class="sw" style="--c:var(--red)"></span><b>Красная</b> — давит: здесь возможны трения, нужно больше внимания.</li>
+              <li><span class="sw" style="--c:var(--goldb)"></span><b>Золотая</b> — планеты стоят рядом: тема усиливается, а хорошо это или трудно, зависит от планеты.</li>
+            </ul>
+            <p>Чем ярче линия, тем точнее угол и тем сильнее связь. Луна за день проходит около 13°, поэтому её связи живут несколько часов — у них указано время, когда они сильнее всего. Солнце, Меркурий, Венера и Марс держат связь весь день и несколько дней подряд, а медленные Юпитер, Сатурн, Уран, Нептун и Плутон — неделями: это фон, а не событие дня.</p>
+            <h4>Справа</h4>
+            <p>«Небо дня» — где каждая планета стоит в выбранный день: знак, градус и номер вашего дома, по которому она проходит. «Связи дня» — четыре самые сильные связи простыми словами. Полный список — под схемой.</p>
+            <p class="note">Без времени рождения положение вашей Луны известно приблизительно (±6°) — её связи отмечены «≈», а домов и осей нет. Для «сегодня» колесо построено на текущее время, для другого дня — на 12:00 по часам этого компьютера.</p>
+          </div>
+        </figcaption>
+      </figure>
+
+      <figure class="fig">
+        <div class="frame" data-kind="dayscore" data-seed="43" data-neb="2" data-title="ПРОГНОЗ ДНЯ">
+          <div class="soon"><b>Схема появится здесь</b><span>после ввода данных рождения</span></div>
+        </div>
+        <figcaption class="cap">
+          <div class="cap-h"><span class="n">4</span><span class="t">Прогноз дня</span></div>
+          <p class="lead">Чего ждать от дня: общая оценка, пять сфер жизни, удачные и трудные часы, что сегодня получится хорошо и чего лучше не делать. Под схемой — подробный прогноз простыми словами.</p>
+          <div class="explain found" id="fs-found" hidden></div>
+          <div class="explain">
+            <h4>Оценка дня и сферы</h4>
+            <p>Круг слева — общий балл дня от 0 до 100 и звёзды. 50 — обычный день. <b>От 60 — благоприятно</b> (голубой цвет), <b>42 и ниже — осторожно</b> (красный), между ними — ровно (золотой). Справа — то же по пяти сферам: любовь, работа, деньги, здоровье, настроение. Черта посередине полоски — отметка 50.</p>
+            <p>Баллы складываются из связей дня: каждая связь, которая задевает сферу, добавляет баллы, если поддерживает, и отнимает, если давит, — тем больше, чем она точнее. Например, Венера, которая поддерживает вашу Луну, поднимает любовь и настроение, а Марс, который давит на ваш Меркурий, снижает работу. Добавляются и сферы жизни, по которым идут планеты (если известно время рождения), фаза Луны, «Луна без курса» и планеты, которые с Земли кажутся идущими назад.</p>
+            <h4>Часы дня</h4>
+            <p>Полоса из 24 клеток — сутки по часам этого компьютера. Луна движется быстро, и её встречи с вашей картой и с планетами неба меняют настроение часов: <b>голубые</b> клетки — удачные часы, <b>красные</b> — часы, когда лучше не торопиться. Яркость клетки — насколько сильно. Штриховка — <b>«Луна без курса»</b>: Луна уже не встречается с планетами до перехода в следующий знак, и начатое в эти часы часто идёт вхолостую. Звёздочка над полосой — сейчас (если выбран сегодняшний день).</p>
+            <h4>Хороший день для… и лучше не…</h4>
+            <p>Внизу — главные советы дня. Они собраны из самых сильных связей, знака и фазы Луны. Все советы, по сферам и подробно, — в тексте под схемой.</p>
+          </div>
+        </figcaption>
+      </figure>
+
+      <figure class="fig">
+        <div class="frame" data-kind="week" data-seed="47" data-neb="3" data-title="НЕДЕЛЯ ВПЕРЁД">
+          <div class="soon"><b>Схема появится здесь</b><span>после ввода данных рождения</span></div>
+        </div>
+        <figcaption class="cap">
+          <div class="cap-h"><span class="n">5</span><span class="t">Неделя вперёд</span></div>
+          <p class="lead">Семь дней, начиная с выбранного: какой день удачнее, где провал и как меняются сферы. Удобно, чтобы выбрать день для важного дела.</p>
+          <div class="explain found" id="fw-found" hidden></div>
+          <div class="explain">
+            <h4>Как читать</h4>
+            <ul>
+              <li><b>Кружки с числами</b> — общий балл каждого дня, тем выше на схеме, чем день лучше. Линия соединяет дни: видно, где неделя идёт вверх, а где вниз. Пунктиры — границы «благоприятно» (60) и «осторожно» (42).</li>
+              <li><b>Пять полосок</b> под днём — любовь, работа, деньги, здоровье и настроение, в том же порядке, что подписи слева. Цвет — оценка сферы.</li>
+              <li><b>Знак внизу</b> — в каком знаке Луна в этот день (в полночь): от него зависит настроение дня.</li>
+            </ul>
+            <p>Первый столбец, в рамке, — выбранный день. Наведите мышь на любой день или нажмите на него — появится короткий прогноз. Подробнее о любом дне — стрелками «вчера / завтра» над схемами или в календаре.</p>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
   <!-- ===================== ЧИСЛА ===================== -->
   <section class="panel" id="panel-chisla" role="tabpanel" aria-labelledby="tab-chisla" hidden>
     <header class="hero">
@@ -221,7 +318,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>после ввода имени и даты</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">3</span><span class="t">Нумерология</span></div>
+          <div class="cap-h"><span class="n">6</span><span class="t">Нумерология</span></div>
           <p class="lead">Дата и имя сводятся к однозначным числам от 1 до 9. Каждое число — планета на своей орбите вокруг вас, а внизу — цикл из девяти лет.</p>
           <div class="explain found" id="num-found" hidden></div>
           <div class="explain">
@@ -257,7 +354,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>после ввода даты рождения</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">4</span><span class="t">Квадрат Пифагора</span></div>
+          <div class="cap-h"><span class="n">7</span><span class="t">Квадрат Пифагора</span></div>
           <p class="lead">Психоматрица по дате рождения. В девяти клетках собираются все цифры даты и четырёх «рабочих чисел»: чем больше одинаковых цифр, тем сильнее качество.</p>
           <div class="explain found" id="py-found" hidden></div>
           <div class="explain">
@@ -306,7 +403,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>после ввода даты рождения</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">5</span><span class="t">Матрица судьбы</span></div>
+          <div class="cap-h"><span class="n">8</span><span class="t">Матрица судьбы</span></div>
           <p class="lead">Каждое число на схеме — аркан от 1 до 22. Год берётся как сумма его цифр (1992 → 1+9+9+2 = 21), а если где-то при сложении выходит больше 22, из числа вычитается 22: 31 → 9.</p>
           <div class="explain found" id="mx-found" hidden></div>
           <div class="explain">
@@ -376,7 +473,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>после ввода данных двух людей</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">6</span><span class="t">Две карты и связи</span></div>
+          <div class="cap-h"><span class="n">9</span><span class="t">Две карты и связи</span></div>
           <p class="lead">Слева — ваша карта, справа — карта второго человека. Посередине — планеты обоих в два столбца, а линии между ними показывают, какая планета одного «смотрит» на планету другого.</p>
           <div class="explain found" id="cp-found" hidden></div>
           <div class="explain">
@@ -410,9 +507,16 @@
       <div>
         <div class="kicker">Прогноз на день</div>
         <h2>Сегодня</h2>
-        <p>Луна и планеты сегодняшнего дня рядом с вашей картой, три биоритма, китайская карта Ба-Цзы и связный разбор дня.</p>
+        <p>Луна и планеты выбранного дня рядом с вашей картой, три биоритма, китайская карта Ба-Цзы и связный разбор дня. День выбирается стрелками или в календаре — так же, как на вкладке «Прогноз».</p>
       </div>
     </header>
+    <div class="daybar glass" data-daybar>
+      <button class="btn small" type="button" data-step="-1"><svg class="icon"><use href="#i-prev"/></svg><span>Вчера</span></button>
+      <input type="date" min="1700-01-01" max="2100-12-31" aria-label="День прогноза">
+      <button class="btn small" type="button" data-step="1"><span>Завтра</span><svg class="icon"><use href="#i-next"/></svg></button>
+      <button class="btn small" type="button" data-step="0" hidden>К сегодняшнему дню</button>
+      <span class="daytxt" aria-live="polite"></span>
+    </div>
     <div class="pending glass need" id="need-segodnya"><svg class="icon"><use href="#i-pin"/></svg><div><b>Введите данные на вкладке «Карта»</b><p>Схемы строятся по имени, дате и месту рождения. <a href="#karta">Перейти к вводу</a> — после «Построить карту» они появятся здесь сами.</p></div></div>
     <div class="grid">
       <figure class="fig">
@@ -420,7 +524,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>считается на сегодняшнюю дату</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">7</span><span class="t">Луна и транзиты</span></div>
+          <div class="cap-h"><span class="n">10</span><span class="t">Луна и транзиты</span></div>
           <p class="lead">Слева — Луна сегодня: какой она видна на небе. Справа — двойное колесо: внутри ваша натальная карта, снаружи — где планеты стоят сегодня.</p>
           <div class="explain found" id="td-found" hidden></div>
           <div class="explain">
@@ -443,7 +547,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>после ввода даты рождения</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">8</span><span class="t">Биоритмы</span></div>
+          <div class="cap-h"><span class="n">11</span><span class="t">Биоритмы</span></div>
           <p class="lead">Три цикла, которые по этой теории запускаются в день рождения и идут с постоянным периодом. На схеме — месяц: две недели до сегодня и две после.</p>
           <div class="explain found" id="bio-found" hidden></div>
           <div class="explain">
@@ -464,7 +568,7 @@
           <div class="soon"><b>Схема появится здесь</b><span>после ввода даты и времени</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">9</span><span class="t">Ба-Цзы · четыре столпа</span></div>
+          <div class="cap-h"><span class="n">12</span><span class="t">Ба-Цзы · четыре столпа</span></div>
           <p class="lead">Китайская система «Восемь знаков»: дата и время рождения записываются четырьмя столпами — час, день, месяц, год (справа налево, как принято в традиции). В каждом столпе — два знака.</p>
           <div class="explain found" id="bz-found" hidden></div>
           <div class="explain">
@@ -486,7 +590,7 @@
           <div class="soon"><b>Разбор появится здесь</b><span>после расчёта схем</span></div>
         </div>
         <figcaption class="cap">
-          <div class="cap-h"><span class="n">10</span><span class="t">Разбор</span></div>
+          <div class="cap-h"><span class="n">13</span><span class="t">Разбор</span></div>
           <p class="lead">Связный текст по готовым результатам расчёта: характер, сильные стороны и что обещает сегодняшний день.</p>
           <div class="explain found" id="ai-found" hidden>
             <div class="ai-bar">
@@ -586,6 +690,7 @@
 <script src="/static/chart.js"></script>
 <script src="/static/numbers.js"></script>
 <script src="/static/today.js"></script>
+<script src="/static/forecast.js"></script>
 <script src="/static/compat.js"></script>
 <script src="/static/analysis.js"></script>
 <script src="/static/legible.js"></script>
@@ -628,7 +733,7 @@ function showTab(name, focus) {
     if (on && focus) t.focus();
   });
   drawFrames($('panel-' + name));
-  if (name === 'segodnya') refreshToday();  // страница могла простоять с прошлого дня — пересчитываем
+  if (name === 'segodnya' || name === 'prognoz') refreshToday();  // страница могла простоять с прошлого дня — пересчитываем
   store.set('tab', name);
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
 }
@@ -882,6 +987,7 @@ bf.forget.addEventListener('click', async () => {
   cityA.reset(); B.chart = B.birth = null; window.SP = null; $('report-btn').hidden = true;
   showNumbers(null);
   showToday(null);
+  showForecast(null);
   resetPartner();
   setFrame('wheel', null);
   setFrame('table', null);
@@ -890,7 +996,7 @@ bf.forget.addEventListener('click', async () => {
   bstatus('Сохранённые данные стёрты.');
 });
 
-// ---- числа, квадрат Пифагора и матрица судьбы (схемы 3–5): по имени и дате с вкладки «Карта»; рисование — web/numbers.js, расчёт — numerology.py
+// ---- числа, квадрат Пифагора и матрица судьбы (схемы 6–8): по имени и дате с вкладки «Карта»; рисование — web/numbers.js, расчёт — numerology.py
 let numSeq = 0;
 const NEED = [$('need-chisla'), $('need-matrica')].map(el => ({b: el.querySelector('b'), p: el.querySelector('p'), tb: el.querySelector('b').textContent, tp: el.querySelector('p').innerHTML}));
 function showNumbers(d, birth) {  // d == null — данных нет: пустые рамки и подсказка «введите данные на вкладке Карта»
@@ -918,7 +1024,76 @@ async function loadNumbers(birth) {
 }
 document.addEventListener('sp:chart', e => loadNumbers(e.detail.birth));
 
-// ---- «Сегодня»: Луна и транзиты, биоритмы, Ба-Цзы (схемы 7–9) на сегодняшнюю дату; рисование — web/today.js, расчёт — today.py
+// ---- выбранный день для «Прогноза» и «Сегодня» (стрелки «вчера / завтра» и календарь над схемами): null — сегодня (следует за часами)
+var dayOn = null;  // var: showTab() вызывается раньше этого места
+var DAYBARS = [...document.querySelectorAll('[data-daybar]')];  // var и function ниже: refreshToday() зовётся из showTab() раньше этого места
+function isoAdd(iso, n) { const [y, m, d] = iso.split('-').map(Number), t = new Date(y, m - 1, d + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+function dayRu(iso, withYear) { const [y, m, d] = iso.split('-').map(Number); return `${d} ${CHART.kit.MONTHS[m - 1]}` + (withYear ? ' ' + y : ''); }
+function shownDay() { return dayOn || localDay(); }
+function onPart() { return dayOn ? {on: dayOn} : {}; }  // в запросы: день, если выбран не сегодняшний
+function renderDaybars() {
+  const day = shownDay(), diff = Math.round((Date.parse(day) - Date.parse(localDay())) / 864e5);
+  const wd = new Date(day + 'T12:00').toLocaleDateString('ru-RU', {weekday: 'long'});
+  DAYBARS.forEach(bar => {
+    const [prev, next, back] = bar.querySelectorAll('button');
+    bar.querySelector('input').value = day;
+    prev.querySelector('span').textContent = diff === 0 ? 'Вчера' : dayRu(isoAdd(day, -1));
+    next.querySelector('span').textContent = diff === 0 ? 'Завтра' : dayRu(isoAdd(day, 1));
+    prev.title = 'Прогноз на ' + dayRu(isoAdd(day, -1), true);
+    next.title = 'Прогноз на ' + dayRu(isoAdd(day, 1), true);
+    back.hidden = diff === 0;
+    bar.querySelector('.daytxt').textContent = ({0: 'Сегодня', 1: 'Завтра', [-1]: 'Вчера'}[diff] || 'Выбран день') + `: ${wd}, ${dayRu(day, true)}`;
+  });
+  $('report-btn').href = '/report' + (dayOn ? '?on=' + dayOn : '');  // «Полный разбор» — на тот же день
+  EXPLAIN.on = dayOn;  // карточки-объяснения — тоже
+}
+function setDay(iso) {
+  if (iso && !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+  if (iso && (iso < '1700-01-01' || iso > '2100-12-31')) return;
+  dayOn = !iso || iso === localDay() ? null : iso;
+  renderDaybars();
+  if (window.SP) { loadToday(window.SP.birth); loadForecast(window.SP.birth); }
+}
+DAYBARS.forEach(bar => {
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-step]');
+    if (b) setDay(+b.dataset.step ? isoAdd(shownDay(), +b.dataset.step) : null);
+  });
+  bar.querySelector('input').addEventListener('change', e => { if (e.target.value) setDay(e.target.value); });
+});
+
+// ---- «Прогноз»: карта на день, прогноз дня, неделя (схемы 3–5); рисование — web/forecast.js, расчёт — forecast.py
+var fcSeq = 0;
+const NEED_F = (el => ({el, b: el.querySelector('b'), p: el.querySelector('p'), tb: el.querySelector('b').textContent, tp: el.querySelector('p').innerHTML}))($('need-prognoz'));
+function showForecast(d) {  // d == null — данных нет: пустые рамки и подсказка
+  const ok = !!d;
+  if (!ok) { fcSeq++; NEED_F.b.textContent = NEED_F.tb; NEED_F.p.innerHTML = NEED_F.tp; }
+  NEED_F.el.hidden = ok;
+  setFrame('daywheel', ok ? FORECAST.day(d) : null, 'prognoz', FORECAST.ratio.day);
+  const sc = ok ? FORECAST.score(d) : null;
+  setFrame('dayscore', sc && sc.svg, 'prognoz', sc && sc.ratio);
+  setFrame('week', ok ? FORECAST.week(d) : null, 'prognoz', FORECAST.ratio.week);
+  for (const [id, fn] of [['fd-found', 'dayFoundHtml'], ['fs-found', 'scoreFoundHtml'], ['fw-found', 'weekFoundHtml']]) {
+    $(id).hidden = !ok;
+    $(id).innerHTML = ok ? FORECAST[fn](d) : '';
+  }
+  if (ok) EXPLAIN.schedule();
+}
+async function loadForecast(birth) {
+  const mine = ++fcSeq;
+  try {
+    const d = await api('/api/forecast', {...birth, ...onPart()});
+    if (mine === fcSeq) showForecast(d);
+  } catch (err) {
+    if (mine !== fcSeq) return;
+    showForecast(null);
+    NEED_F.b.textContent = 'Не удалось посчитать прогноз';
+    NEED_F.p.textContent = err.message;
+  }
+}
+document.addEventListener('sp:chart', e => loadForecast(e.detail.birth));
+
+// ---- «Сегодня»: Луна и транзиты, биоритмы, Ба-Цзы (схемы 10–12) на выбранный день; рисование — web/today.js, расчёт — today.py
 var todaySeq = 0, todayDay = null;  // var: showTab() вызывается раньше этого места
 const NEED_T = (el => ({el, b: el.querySelector('b'), p: el.querySelector('p'), tb: el.querySelector('b').textContent, tp: el.querySelector('p').innerHTML}))($('need-segodnya'));
 function localDay() { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
@@ -939,7 +1114,7 @@ function showToday(d, birth) {  // d == null — данных нет: пусты
 async function loadToday(birth) {
   const mine = ++todaySeq;
   try {
-    const d = await api('/api/today', birth);
+    const d = await api('/api/today', {...birth, ...onPart()});
     if (mine === todaySeq) { todayDay = d.when.date; showToday(d, birth); loadAnalysis(birth); }
   } catch (err) {
     if (mine !== todaySeq) return;
@@ -948,10 +1123,14 @@ async function loadToday(birth) {
     NEED_T.p.textContent = err.message;
   }
 }
-function refreshToday() { if (window.SP && todayDay && todayDay !== localDay()) loadToday(window.SP.birth); }
+function refreshToday() {  // выбран «сегодня», а сутки сменились — пересчитываем всё дневное
+  if (!dayOn && DAYBARS && DAYBARS.length) renderDaybars();
+  if (window.SP && !dayOn && todayDay && todayDay !== localDay()) { loadToday(window.SP.birth); loadForecast(window.SP.birth); }
+}
+renderDaybars();
 document.addEventListener('sp:chart', e => loadToday(e.detail.birth));
 
-// ---- «Разбор» (схема 10): сначала сразу готовые тексты, потом — дополненный через интернет текст; рисование — web/analysis.js, расчёт — ai.py
+// ---- «Разбор» (схема 13): сначала сразу готовые тексты, потом — дополненный через интернет текст; рисование — web/analysis.js, расчёт — ai.py
 var aiSeq = 0;  // var: showToday(null) зовёт showAi раньше этого места
 const aiNet = $('ai-net'), aiStatus = $('ai-status');
 try { aiNet.checked = store.get('ai') !== '0'; } catch { /* по умолчанию включено */ }
@@ -968,12 +1147,12 @@ function aiState(cls, text) { aiStatus.className = 'status ' + cls; aiStatus.tex
 async function loadAnalysis(birth, refresh = false) {
   const mine = ++aiSeq, net = aiNet.checked;
   try {
-    const local = await api('/api/analysis', {...birth, net: false});  // готовые тексты — мгновенно
+    const local = await api('/api/analysis', {...birth, net: false, ...onPart()});  // готовые тексты — мгновенно
     if (mine !== aiSeq) return;
     showAi(local);
     if (!net) { aiState('', 'Дополнение через интернет выключено — показаны готовые тексты, ничего не отправлено.'); return; }
     aiState('', 'Дополняю разбор через интернет… пока показаны готовые тексты.');
-    const d = await api('/api/analysis', {...birth, net: true, refresh});
+    const d = await api('/api/analysis', {...birth, net: true, refresh, ...onPart()});
     if (mine !== aiSeq) return;
     showAi(d);
     if (d.source === 'ai') aiState('', 'Текст дополнен через интернет по списку ниже.');
@@ -985,7 +1164,7 @@ async function loadAnalysis(birth, refresh = false) {
 aiNet.addEventListener('change', () => { store.set('ai', aiNet.checked ? '1' : '0'); if (window.SP) loadAnalysis(window.SP.birth); });
 $('ai-again').addEventListener('click', () => { aiNet.checked = true; store.set('ai', '1'); if (window.SP) loadAnalysis(window.SP.birth, true); });
 
-// ---- «Совместимость» (схема 6): ваши данные — с вкладки «Карта», второй человек — своя форма; рисование — web/compat.js, расчёт — synastry.py
+// ---- «Совместимость» (схема 9): ваши данные — с вкладки «Карта», второй человек — своя форма; рисование — web/compat.js, расчёт — synastry.py
 var compSeq = 0, partner = null;  // var: resetPartner() зовётся раньше этого места
 const pf = {name: $('p-name'), date: $('p-date'), time: $('p-time'), notime: $('p-notime'), city: $('p-city'), status: $('p-status'), go: $('p-go')};
 try { pf.date.max = new Date().toISOString().slice(0, 10); } catch { /* останется 2100 */ }

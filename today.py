@@ -448,7 +448,7 @@ def calc_today(data, on=None):
     if not natal['timeKnown']:
         notes.append('Время рождения неизвестно: дом и положение натальной Луны (±6°) приблизительны — аспекты к ней отмечены «≈».')
     return {
-        'when': {'date': today.isoformat(), 'time': now.strftime('%H:%M'), 'utc': utc_now.strftime('%Y-%m-%d %H:%M')},
+        'when': {'date': today.isoformat(), 'time': now.strftime('%H:%M'), 'utc': utc_now.strftime('%Y-%m-%d %H:%M'), 'isToday': today == dt.date.today()},
         'moon': moon, 'transits': tr, 'bio': bio, 'bazi': bazi,
         'advice': make_advice(moon, tr, bio), 'notes': notes,
     }

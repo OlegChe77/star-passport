@@ -6,6 +6,7 @@
   const root = document.getElementById('report');
   const esc = CHART.esc;
   const store = {get(k) { try { return localStorage.getItem('sp.' + k); } catch { return null; } }};
+  const ON = (new URLSearchParams(location.search).get('on') || '').match(/^\d{4}-\d{2}-\d{2}$/)?.[0] || '';  // день, выбранный на вкладках «Прогноз» и «Сегодня»
   const SYS = {placidus: 'Плацидус', equal: 'равные дома'};
   const utcText = min => { const a = Math.abs(min); return `UTC${min < 0 ? '−' : '+'}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''}`; };
   const placeTitle = p => [p.name, p.admin1 && p.admin1 !== p.name ? p.admin1 : '', p.country].filter(Boolean).join(', ');
@@ -130,6 +131,13 @@
     secs.push([section('s-chart', 2, 'Натальная карта',
       figure(caps, 'wheel', CHART.natal(c, b), null),
       figure(caps, 'table', CHART.table(c, b), null, {'asp-box': CHART.aspectsHtml(c)})), 'Натальная карта', 'колесо, планеты и дома, аспекты']);
+    if (d.forecast) {
+      const fc = d.forecast, sc = FORECAST.score(fc);
+      secs.push([section('s-forecast', 0, 'Прогноз — ' + FORECAST.dayTitle(fc),
+        figure(caps, 'daywheel', FORECAST.day(fc), FORECAST.ratio.day, {'fd-found': FORECAST.dayFoundHtml(fc)}),
+        figure(caps, 'dayscore', sc.svg, sc.ratio, {'fs-found': FORECAST.scoreFoundHtml(fc)}),
+        figure(caps, 'week', FORECAST.week(fc), FORECAST.ratio.week, {'fw-found': FORECAST.weekFoundHtml(fc)})), 'Прогноз на день', 'карта на день, сферы, часы, неделя вперёд']);
+    }
     secs.push([section('s-nums', 3, 'Числа и квадрат Пифагора',
       figure(caps, 'orbits', NUMS.numerology(n, b), null, {'num-found': NUMS.numFoundHtml(n)}),
       figure(caps, 'grid3', NUMS.pyth(n, b), null, {'py-found': NUMS.pythFoundHtml(n)})), 'Числа и квадрат Пифагора', 'судьбы, души, личности, личный год']);
@@ -156,7 +164,7 @@
     h.className = 'rhead';
     h.innerHTML = `<div class="kicker">Звёздный паспорт</div><h1>Полный разбор</h1>` +
       `<p class="who">${esc(d.birth.name || 'Без имени')} · родился(ась) ${esc(CHART.dateRu(d.birth.date))}${d.birth.time ? ', ' + esc(d.birth.time) : ''} · ${esc(placeTitle(d.birth.place))}</p>` +
-      `<p class="when">Составлено ${esc(when)}. Раздел «Сегодня» посчитан на этот день.</p>` +
+      `<p class="when">Составлено ${esc(when)}. ${d.on ? `Разделы «Прогноз» и «Сегодня» посчитаны на ${esc(CHART.dateRu(d.on))}.` : 'Разделы «Прогноз» и «Сегодня» посчитаны на этот день.'}</p>` +
       `<div class="rbar noprint"><button class="btn primary" type="button" onclick="window.print()">Печать</button>` +
       `<button class="btn live-only" id="save-html" type="button">Сохранить HTML</button>` +
       `<a class="btn live-only" href="/" onclick="if(window.opener){window.close();return false}">К программе</a>` +
@@ -217,7 +225,7 @@
     if (store.get('ai') === '0') { st.textContent = 'Дополнение через интернет выключено — показаны готовые тексты программы.'; return; }
     st.textContent = 'Дополняю разбор через интернет… пока показаны готовые тексты.';
     try {
-      const a = await getJson('/api/analysis', {...d.birth, net: true});
+      const a = await getJson('/api/analysis', {...d.birth, net: true, ...(ON ? {on: ON} : {})});
       if (a.source === 'ai') {
         document.getElementById('rtext').innerHTML = ANALYSIS.textHtml(a);
         st.textContent = 'Текст дополнен через интернет.';
@@ -232,7 +240,7 @@
   async function main() {
     let d;
     try {
-      d = await getJson('/api/report');
+      d = await getJson('/api/report' + (ON ? '?on=' + ON : ''));
     } catch (err) {
       root.innerHTML = `<div class="nodata glass"><b>Не удалось собрать разбор</b><p>${esc(err.message)}</p></div>`;
       return;

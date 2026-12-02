@@ -15,10 +15,13 @@ build_explain(chart, nums, td, birth, synastry=None) → {ключ: {'t': заг
   bio:<phy|emo|int>  ритм     bd:<ритм>:<0–29>  день ритма
   bz:<0–3>  столп (0 час, 1 день, 2 месяц, 3 год)   bzs:<i> ствол   bzb:<i> ветвь   bze:<0–4> стихия   bzm  господин дня
   cp:<a|b>:<планета>  планета пары    ca:<a>:<b>:<вид>  связь между картами    cs:<feel|talk|home|fire>  сфера    cscore  общий балл
+  «Прогноз» (forecast.py): fp:<планета>  планета неба на выбранный день   fa:<небо>:<ваша точка>:<вид>  связь дня   fs:<сфера>  сфера дня
+    fscore  общий балл дня   fmoon  Луна дня   fh:<0–23>  час   fv  «Луна без курса»   fgood / fbad  «хорошо для» и «лучше не»   fw:<0–6>  день недели
 Всё считается заранее по готовым таблицам (reading.py, today.py, synastry.py) и новым текстам ниже; интернет не нужен.
 """
 import datetime as dt
 
+import forecast as FC
 import reading as R
 import synastry as SY
 import today as TD
@@ -544,11 +547,105 @@ def _compat(syn, chart, out):
                                                                 'Напряжённые связи часто держат пару крепче гармоничных.'], f'{na} и {nb}')
 
 
-def build_explain(chart, nums, td, birth, synastry=None):
+# ---------------------------------------------------------------- прогноз
+FC_TONE = {'good': 'soft', 'bad': 'hard', 'mid': None}
+
+
+def _fc_tone(v):
+    return 'soft' if v > 0 else 'hard' if v < 0 else None
+
+
+def _fc_spheres(L):
+    """Сферы, которые сильнее всего задевает связь дня."""
+    w = {x: FC.SPH[L['tr']].get(x, 0) * .5 + FC.SPH[L['nat']].get(x, 0) for x, _ in FC.SPHERES}
+    return [FC.SPH_NAME[x].lower() for x, v in sorted(w.items(), key=lambda kv: -kv[1]) if v >= .5]
+
+
+def _forecast(fc, out):
+    w = fc['when']
+    day = f'{w["weekday"]}, {w["label"]}'
+    links = fc['links']
+    for p in fc['chart']['planets']:
+        k = p['k']
+        ps = [f'Внешнее кольцо — небо выбранного дня, а не ваша карта рождения. {_cap(PL[k])} — {ROLE[k]}.',
+              f'В этот день {PL[k]} в знаке «{SIGNS[p["sign"]]}» ({_dm(p["lon"])}): тон — {R.TRAITS[p["sign"]]}.']
+        if p.get('house'):
+            ps.append(f'Проходит по {FC.HOUSE_PLAIN[p["house"]]} ({p["house"]}-й дом вашей карты).')
+        if p['retro'] and k in FC.RETRO:
+            ps.append(f'{FC.RETRO[k][0]}: {FC.RETRO[k][1]}.')
+        elif p['retro']:
+            ps.append('С Земли планета сейчас кажется идущей назад: её тема звучит приглушённо и тянет к старым делам.')
+        mine = [L for L in links if L['tr'] == k]
+        if mine:
+            ps.append('## Что эта планета делает с вашей картой')
+            ps += _list([f'{L["label"]}: {L["text"]}.' for L in mine])
+        else:
+            ps.append('С вашей картой в этот день эта планета почти не встречается — на вас влияет слабо.')
+        out['fp:' + k] = _card(f'{PL[k]} — в {SIGN_IN[p["sign"]]}', ps, 'планета на небе · ' + day)
+    for L in links:
+        ps = [_cap(L['text']) + '.', f'Это касается того, что в вас за это отвечает: {L["means"]}.']
+        if L['peak'] in ('утро', 'вечер'):
+            ps.append('Сильнее всего с утра, потом слабеет.' if L['peak'] == 'утро' else 'Набирает силу к вечеру и сильнее всего ночью.')
+        elif L['peak']:
+            ps.append(f'Сильнее всего около {L["peak"]}; Луна движется быстро, поэтому связь заметна несколько часов до и после.')
+        elif L['slow']:
+            ps.append(f'{_cap(PL[L["tr"]])} движется медленно: такой фон держится неделями, этот день — лишь один из многих.')
+        else:
+            ps.append('Звучит весь день.')
+        if L.get('rough'):
+            ps.append('Знак «≈»: время рождения неизвестно, поэтому положение вашей Луны приблизительное.')
+        sph = _fc_spheres(L)
+        if sph:
+            ps.append('Сферы, которые задевает: ' + ', '.join(sph) + '.')
+        ps.append(f'Сила — {round(L["strength"] * 100)}% (чем ближе планеты к точному углу, тем сильнее); '
+                  + ('связь помогает.' if L['val'] > 0 else 'связь мешает — к этой теме отнеситесь внимательнее.'))
+        out[f'fa:{L["tr"]}:{L["nat"]}:{L["type"]}'] = _card(L['label'], ps, f'связь дня · {SYM[L["type"]]} · сила {round(L["strength"] * 100)}%', _fc_tone(L['val']))
+    T = fc['texts']
+    sp_text = {x['k']: x['text'] for x in T['spheres']}
+    for s in fc['spheres']:
+        ps = [sp_text[s['k']], 'Как считается: 50 — обычный день; каждая связь дня, задевающая эту сферу, добавляет или отнимает баллы — тем больше, чем она точнее. '
+              'От 60 — благоприятно, 42 и ниже — осторожно.']
+        out['fs:' + s['k']] = _card(f'{s["name"]}: {s["score"]} из 100', ps, f'{s["verdictName"]} · {"★" * s["stars"]}{"☆" * (5 - s["stars"])}', FC_TONE[s['verdict']])
+    out['fscore'] = _card(f'День: {fc["score"]} из 100 — {fc["verdictName"]}', [T['headline'], T['moon']] + T['events'][:3]
+                          + ['Общий балл — 60% среднее пяти сфер и 40% сумма всех связей дня.'], day, FC_TONE[fc['verdict']])
+    mo = fc['moon']
+    ps = [T['moon'], f'Освещено {mo["illum"]:.0f}% диска, {mo["lunarDay"]}-й лунный день.']
+    if mo['ingress']:
+        ps.append(f'В {mo["ingress"]["time"]} Луна переходит в {FC.SIGN_TO[mo["ingress"]["sign"]]} — настроение дня меняется.')
+    out['fmoon'] = _card(f'Луна дня — в {SIGN_IN[mo["sign"]]}', ps, mo['phaseName'].lower())
+    for h in fc['hours']:
+        name = {'good': 'удачный час', 'bad': 'непростой час', 'mid': 'обычный час'}[h['tone']]
+        ps = ['Луна движется быстро — примерно на полградуса в час, поэтому её встречи с вашей картой меняют настроение часов.']
+        if h['parts']:
+            ps.append('## Что в этот час')
+            ps += _list([f'{x["t"]} — {"помогает" if x["v"] > 0 else "мешает"}' for x in h['parts']])
+        else:
+            ps.append('Луна в этот час ни с чем не встречается — время нейтральное.')
+        if h['voc']:
+            ps.append('Луна «без курса»: новое лучше не начинать, удачи в этот час не обещаем.')
+        out[f'fh:{h["h"]}'] = _card(f'{h["h"]:02d}:00–{(h["h"] + 1) % 24:02d}:00 — {name}', ps, day, FC_TONE[h['tone']])
+    if fc['voc']:
+        ps = [f'С {v["from"]} до {v["to"]} Луна уже не встречается с планетами до перехода в {FC.SIGN_TO[v["signTo"]]}.' for v in fc['voc']]
+        ps += ['Так называют время, когда Луна «доиграла» свои встречи в одном знаке и ещё не вошла в следующий. '
+               'Считается, что начатое в эти часы идёт вхолостую: лучше не начинать важного, не подписывать договоров, не делать крупных покупок. '
+               'Доделывать, отдыхать и убирать — можно.']
+        out['fv'] = _card('Луна «без курса»', ps, 'заштрихованные часы', 'hard')
+    out['fgood'] = _card('Хороший день для…', _list(T['good']) + ['Список собран из связей дня, знака и фазы Луны.'], day, 'soft')
+    out['fbad'] = _card('Лучше не…', _list(T['bad']) + (['Будьте осторожнее с ' + FC.join_ru(T['careful']) + '.'] if T['careful'] else []), day, 'hard')
+    for i, d in enumerate(fc['week']):
+        ps = [d['text'], '## Сферы'] + _list([f'{FC.SPH_NAME[x["k"]]} — {x["score"]}' for x in d['spheres']])
+        if d['main']:
+            ps.append(f'Главная связь дня: {d["main"]}.')
+        out[f'fw:{i}'] = _card(f'{_cap(d["weekday"])}, {d["label"]}: {d["score"]}', ps, d['verdictName'], FC_TONE[d['verdict']])
+
+
+def build_explain(chart, nums, td, birth, synastry=None, forecast=None):
     out = {}
     _natal(chart, out)
     _numbers(nums, out)
     _today(td, chart, out)
     if synastry:
         _compat(synastry, chart, out)
+    if forecast:
+        _forecast(forecast, out)
     return out

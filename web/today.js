@@ -63,7 +63,7 @@ const TODAY = (() => {
   // ---- 1. Луна и транзиты
   function todayBody(d, birth) {
     const mo = d.moon, tr = d.transits, W = 1800, H = 1090;
-    let s = head('СЕГОДНЯ · ' + dayText(d.when.date, true).toUpperCase(), `транзиты к натальной карте · фаза Луны · на ${d.when.time}`);
+    let s = head((d.when.isToday === false ? 'ДЕНЬ · ' : 'СЕГОДНЯ · ') + dayText(d.when.date, true).toUpperCase(), `транзиты к натальной карте · фаза Луны · на ${d.when.time}`);
     // Луна
     const mx = 260, my = 380;
     s += moonSvg(mx, my, 140, mo.p);
@@ -144,9 +144,9 @@ const TODAY = (() => {
 
   // ---- 2. биоритмы
   const BIO_C = {phy: [RED, 'mar', 'red'], emo: [CYAN, 'cyan', 'cyan'], int: [GOLD, 'gold', 'gold']};
-  function bioBody(b) {
+  function bioBody(b, other) {  // other — выбран не сегодняшний день: метка «ДЕНЬ» вместо «СЕГОДНЯ»
     const W = 1800, H = 990;
-    let s = head('БИОРИТМЫ · 30 ДНЕЙ', `с ${dayText(b.start)} по ${dayText(addDays(b.start, 29), true)} · сегодня — ${dayText(b.today)} · прожито дней: ${b.lived}`);
+    let s = head('БИОРИТМЫ · 30 ДНЕЙ', `с ${dayText(b.start)} по ${dayText(addDays(b.start, 29), true)} · ${other ? 'выбран' : 'сегодня'} — ${dayText(b.today)} · прожито дней: ${b.lived}`);
     const x0 = 130, x1 = 1250, yc = 500, amp = 235, N = 29, X = i => x0 + (x1 - x0) * i / N, ti = b.index;
     s += `<rect x="${x0 - 22}" y="${yc - amp - 30}" width="${x1 - x0 + 44}" height="${2 * amp + 60}" fill="rgba(3,5,18,.5)" stroke="${GOLD}" stroke-opacity=".25"/>`;
     for (let i = 0; i <= N; i++) s += L(X(i), yc - amp - 20, X(i), yc + amp + 20, CYAN, .8, (i - ti) % 7 === 0 ? .2 : .06);
@@ -169,7 +169,7 @@ const TODAY = (() => {
     });
     const tx = X(ti);  // сегодня
     s += `<rect x="${tx - 1.5}" y="${yc - amp - 30}" width="3" height="${2 * amp + 60}" fill="${GOLDB}" opacity=".18" filter="url(#blur6)"/>` + L(tx, yc - amp - 30, tx, yc + amp + 30, GOLDB, 1.5, .9) +
-         spark(tx, yc - amp - 40, 12, GOLDB) + T(tx, yc - amp - 68, 'СЕГОДНЯ', {c: 'sy', sz: 26, w: 700, ls: 3, fill: GOLDB});
+         spark(tx, yc - amp - 40, 12, GOLDB) + T(tx, yc - amp - 68, other ? 'ДЕНЬ' : 'СЕГОДНЯ', {c: 'sy', sz: 26, w: 700, ls: 3, fill: GOLDB});
     b.rhythms.forEach(r => {
       const y = yc - Math.sin(TAU * (b.day0 + ti) / r.period) * amp, c = BIO_C[r.k][0];
       s += `<circle cx="${f(tx)}" cy="${f(y)}" r="16" fill="url(#hal-${BIO_C[r.k][2]})"/><circle cx="${f(tx)}" cy="${f(y)}" r="6.5" fill="#fff" stroke="${c}" stroke-width="2.4"/>`;
@@ -308,7 +308,7 @@ const TODAY = (() => {
 
   return {
     today: (d, birth) => frame(todayBody(d, birth), 'Луна и транзиты', 1800, 1090, 1, 9),
-    bio: d => frame(bioBody(d.bio), 'Биоритмы', 1800, 990, 2, 6),
+    bio: d => frame(bioBody(d.bio, d.when && d.when.isToday === false), 'Биоритмы', 1800, 990, 2, 6),
     bazi: d => frame(baziBody(d.bazi), 'Ба-Цзы', 1800, 810, 3, 7),
     todayFoundHtml, bioFoundHtml, baziFoundHtml,
     ratio: {today: '1800 / 1090', bio: '1800 / 990', bazi: '1800 / 810'},

@@ -5,6 +5,7 @@
 const EXPLAIN = (() => {
   const HINT = 'Наведите мышь или нажмите на любой элемент схемы — появится объяснение простыми словами.';
   const NARROW = 760;  // уже этого — карточка внизу экрана, а не рядом с курсором
+  let on = null;  // выбранный день вкладок «Прогноз» и «Сегодня» ('ГГГГ-ММ-ДД'; null — сегодня)
   let cards = {}, pinned = null, shown = null, lastType = 'mouse', loadSeq = 0, timer = 0, lx = 0, ly = 0;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
@@ -121,7 +122,7 @@ const EXPLAIN = (() => {
   async function reload() {
     const mine = ++loadSeq;
     try {
-      const r = await fetch('/api/explain');
+      const r = await fetch('/api/explain' + (on ? '?on=' + encodeURIComponent(on) : ''));
       const d = await r.json();
       if (mine === loadSeq && d.cards) set(d.cards);
     } catch { /* карточек не будет — схемы работают как раньше */ }
@@ -136,5 +137,6 @@ const EXPLAIN = (() => {
     return root;
   }
 
-  return {set, reload, schedule, strip, close, hint: HINT, get cards() { return cards; }};
+  return {set, reload, schedule, strip, close, hint: HINT, get cards() { return cards; },
+    get on() { return on; }, set on(v) { if (v !== on) { on = v || null; schedule(); } }};
 })();

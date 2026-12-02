@@ -233,6 +233,10 @@ const SKY = (() => {
     },
   };
 
+  SHAPES.daywheel = SHAPES.today;  // «Прогноз»: карта на день — как двойное колесо; прогноз дня и неделя — как волны
+  SHAPES.dayscore = SHAPES.waves;
+  SHAPES.week = SHAPES.waves;
+
   function placeholder(kind, title, seed = 1, neb = 0) {
     const W = 1000, H = 720;
     return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${backdrop(W, H, neb, seed, 260)}` +
